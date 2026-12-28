@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Po!Play — Player Ultraleve de Vídeo e Áudio</title>
+  <meta name="description" content="Po!Play é um player ultraleve de vídeo e áudio em Rust com aceleração por GPU, efeito Ambilight dinâmico e controles flutuantes. Desenvolvido pela Pozzolini Corporate." />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #131624;
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --text: #f4f6ff;
+      --muted: #a6aec9;
+      --violet: #8b5cf6;
+      --magenta: #ec4899;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(800px 420px at 18% 8%, rgba(139, 92, 246, 0.22), transparent 65%),
+        radial-gradient(700px 400px at 84% 16%, rgba(34, 211, 238, 0.16), transparent 65%),
+        radial-gradient(600px 360px at 50% 95%, rgba(236, 72, 153, 0.12), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      margin-left: 20px;
+      transition: color 0.15s ease;
+    }
+    nav a:hover { color: var(--text); }
+    .hero {
+      text-align: center;
+      padding: 20px 0 48px;
+    }
+    .hero-icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      margin-bottom: 24px;
+      box-shadow:
+        0 0 48px rgba(139, 92, 246, 0.35),
+        0 0 24px rgba(34, 211, 238, 0.22);
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 70%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      max-width: 640px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--surface-border);
+      font-size: 13px;
+      color: #dbe2ff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 36px;
+    }
+    .card {
+      background: rgba(19, 22, 36, 0.85);
+      border: 1px solid var(--surface-border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .cta-bar {
+      margin-top: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--violet), var(--magenta));
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.35);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--surface-border);
+    }
+    footer {
+      margin-top: 72px;
+      padding-top: 24px;
+      border-top: 1px solid var(--surface-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a { color: #c4b5fd; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">
+        <img src="icon.png" alt="Po!Play" />
+        <span>Po!Play</span>
+      </a>
+      <nav>
+        <a href="privacy.html">Política de Privacidade / Privacy</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <img class="hero-icon" src="icon.png" alt="Ícone do Po!Play" />
+      <h1>Po!Play</h1>
+      <p class="subtitle">
+        Reprodutor ultraleve de vídeo e áudio para Windows e Android.
+        Aceleração por GPU, brilho Ambilight dinâmico nas bordas, controles flutuantes e 100% offline.
+      </p>
+      <div class="badges">
+        <span class="badge">Aceleração por GPU</span>
+        <span class="badge">Ambilight Dinâmico</span>
+        <span class="badge">38+ Formatos de Vídeo e Áudio</span>
+        <span class="badge">100% Offline • Sem Anúncios</span>
+      </div>
+
+      <div class="cta-bar">
+        <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9PBW5T0J3NQW" target="_blank" rel="noopener">
+          Microsoft Store (Windows)
+        </a>
+        <a class="btn btn-secondary" href="privacy.html">
+          Política de Privacidade
+        </a>
+      </div>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Leve e Instantâneo</h3>
+          <p>Escrito em Rust com decodificação por hardware (D3D11VA / MediaCodec) para reproduzir vídeos em alta resolução com consumo mínimo.</p>
+        </div>
+        <div class="card">
+          <h3>Ambilight Imersivo</h3>
+          <p>Extrai em tempo real as cores dominantes do vídeo para iluminar suavemente a janela e as miniaturas recentes.</p>
+        </div>
+        <div class="card">
+          <h3>Atalhos &amp; Controles</h3>
+          <p>Barra flutuante destacável, salto configurável, retomar de onde parou, múltiplas faixas de áudio e legendas integradas.</p>
+        </div>
+        <div class="card">
+          <h3>Privacidade Total</h3>
+          <p>Funciona 100% no seu dispositivo. Sem contas obrigatórias, sem anúncios, sem rastreadores e sem telemetria.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026 Pozzolini Corporate — Po!Play</span>
+      <span><a href="privacy.html">Política de Privacidade (PT-BR / EN)</a></span>
+    </footer>
+  </div>
+</body>
+</html>
